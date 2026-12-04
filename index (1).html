@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#34373b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="الكريدي">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>دفتر الكريدي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#34373b; --bg2:#2d3033; --surface:#3f4348; --line:#575c62;
+  --ink:#eceae6; --muted:#a9acb0;
+  --owe:#ee6a6a; --mine:#5ccf88;
+  --r:14px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{
+  margin:0; min-height:100vh;
+  font-family:"Readex Pro",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+  color:var(--ink); background:
+    radial-gradient(1200px 500px at 50% -200px,#42464c 0,transparent 70%),var(--bg);
+  padding:max(20px,env(safe-area-inset-top)) 16px max(40px,env(safe-area-inset-bottom));
+  line-height:1.5;
+}
+.wrap{max-width:720px;margin:0 auto;zoom:var(--s,1)}
+.size{display:flex;align-items:center;gap:8px;color:var(--muted);direction:ltr}
+.size input{width:110px;accent-color:var(--mine);cursor:pointer}
+.size .a1{font-size:.8rem}.size .a2{font-size:1.25rem}
+.num{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+header.top{display:flex;justify-content:space-between;align-items:center;margin:4px 0 18px}
+header.top h1{font-size:1.05rem;font-weight:500;margin:0;color:var(--muted)}
+.tools{display:flex;gap:6px}
+.ghost{background:transparent;border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:.82rem;color:var(--muted);cursor:pointer}
+.ghost:hover{color:var(--ink);border-color:var(--muted)}
+
+/* balance */
+.balance{background:var(--bg2);border:1px solid var(--line);border-radius:22px;padding:26px 22px 22px}
+.balance .lbl{color:var(--muted);font-size:.9rem}
+.balance .big{font-size:clamp(2.6rem,12vw,4.2rem);font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:4px 0 2px}
+.balance .big small{font-size:.38em;font-weight:400;color:var(--muted);margin-inline-start:.35em}
+.balance .sub{color:var(--muted);font-size:.88rem;min-height:1.3em}
+.split{display:flex;height:12px;border-radius:99px;overflow:hidden;background:#45494f;margin:22px 0 10px;gap:3px}
+.split i{display:block;height:100%;transition:width .35s ease}
+.split .a{background:var(--mine)} .split .b{background:var(--owe)}
+.legend{display:flex;justify-content:space-between;gap:10px;font-size:.88rem}
+.legend span{display:flex;flex-direction:column}
+.legend b{font-weight:600;font-size:1.05rem}
+.legend .k{color:var(--muted);font-size:.8rem}
+.legend .l1 b{color:var(--mine)} .legend .l2{text-align:end} .legend .l2 b{color:var(--owe)}
+
+/* sections */
+section.led{margin-top:30px}
+.head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;padding-inline:4px}
+.head h2{margin:0;font-size:1.15rem;font-weight:600}
+.head h2::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:9px;background:var(--c)}
+.head .t{font-weight:600;color:var(--c)}
+.head .t small{color:var(--muted);font-weight:400}
+#mine{--c:var(--mine)} #owe{--c:var(--owe)}
+
+ul.rows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.row{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  padding:12px 14px;display:grid;grid-template-columns:auto 1fr auto auto;gap:6px 10px;align-items:center;
+  border-inline-start:4px solid var(--c);
+}
+.row.paid{opacity:.55}
+.row.paid .name{text-decoration:line-through}
+.chk{display:grid;place-items:center;width:28px;height:28px;cursor:pointer}
+.chk input{appearance:none;width:20px;height:20px;border:2px solid var(--muted);border-radius:6px;margin:0;display:grid;place-items:center;cursor:pointer}
+.chk input:checked{background:var(--c);border-color:var(--c)}
+.chk input:checked::after{content:"";width:5px;height:10px;border:solid #26292c;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.name{background:transparent;border:0;border-bottom:1px dashed transparent;font-weight:500;font-size:1.02rem;padding:4px 0;min-width:0;width:100%}
+.name:hover,.name:focus{border-bottom-color:var(--line)}
+.rowtot{font-weight:700;font-size:1.05rem;text-align:end;white-space:nowrap}
+.rowtot small{color:var(--muted);font-weight:400}
+.rm{background:transparent;border:0;color:var(--muted);width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:1.2rem;line-height:1}
+.rm:hover{color:#ff9d9d;background:#4a4e54}
+.chips{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:.88rem;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.chip:hover{border-color:#ff9d9d;color:#ffb3b3}
+.chip:hover .x{opacity:1}
+.chip .x{opacity:.4;font-size:.8rem}
+.add{display:inline-flex;align-items:center;background:var(--bg2);border:1px dashed var(--line);border-radius:999px;overflow:hidden}
+.add input{background:transparent;border:0;width:92px;padding:4px 12px;font-size:.88rem;direction:rtl}
+.add input::placeholder{color:var(--muted)}
+.add input:focus{outline:none}
+.add:focus-within{border-style:solid;border-color:var(--c)}
+.add button{background:var(--c);color:#26292c;border:0;width:28px;align-self:stretch;cursor:pointer;font-weight:700}
+
+.newp{display:flex;gap:8px;margin-top:10px}
+.newp input{flex:1;background:transparent;border:1px dashed var(--line);border-radius:var(--r);padding:11px 14px}
+.newp input::placeholder{color:var(--muted)}
+.newp input:focus{outline:none;border-style:solid;border-color:var(--c)}
+.newp button{background:var(--c);color:#26292c;border:0;border-radius:var(--r);padding:0 18px;font-weight:600;cursor:pointer}
+.empty{color:var(--muted);text-align:center;padding:18px;border:1px dashed var(--line);border-radius:var(--r);font-size:.92rem}
+.paidnote{color:var(--muted);font-size:.8rem;margin:8px 4px 0;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.paidnote button{background:transparent;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.78rem;color:var(--ink);cursor:pointer}
+.paidnote button:hover{border-color:var(--owe);color:var(--owe)}
+.toast{position:fixed;inset-inline:16px;bottom:max(18px,env(safe-area-inset-bottom));max-width:420px;margin-inline:auto;background:#1f2123;border:1px solid var(--line);border-radius:14px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 8px 24px rgba(0,0,0,.4);z-index:5}
+.toast[hidden]{display:none}
+.toast button{background:var(--mine);color:#26292c;border:0;border-radius:999px;padding:5px 14px;font-weight:600;cursor:pointer}
+footer .fbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+footer p{margin:0}
+footer{margin-top:34px;text-align:center;color:var(--muted);font-size:.78rem}
+
+@media (max-width:420px){
+  .row{grid-template-columns:auto 1fr auto}
+  .rowtot{grid-column:2;grid-row:2;text-align:start}
+  .rm{grid-column:3;grid-row:1}
+  .chips{grid-column:1/-1;grid-row:3}
+}
+@media print{
+  html,body{background:#fff!important;color:#000}
+  :root{--bg2:#f2f2f2;--surface:#fff;--line:#bbb;--ink:#000;--muted:#555;--owe:#b3261e;--mine:#1b7a43}
+  .tools,.size,.newp,.add,.rm,.chk,footer{display:none!important}
+  .balance,.row{break-inside:avoid}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>دفتر الكريدي</h1>
+    <label class="size" title="الحجم"><span class="a1">A</span><input type="range" id="size" min="0.8" max="1.5" step="0.05" value="1" aria-label="حجم الخانات"><span class="a2">A</span></label>
+  </header>
+
+  <div class="balance" aria-live="polite">
+    <div class="lbl">الصافي ديالك</div>
+    <div class="big"><span class="num" id="net">0</span><small>dh</small></div>
+    <div class="sub" id="netsub"></div>
+    <div class="split" aria-hidden="true"><i class="a" id="barA"></i><i class="b" id="barB"></i></div>
+    <div class="legend">
+      <span class="l1"><span class="k">لي ليا</span><b class="num" id="sumMine">0 dh</b></span>
+      <span class="l2"><span class="k">لي عليا</span><b class="num" id="sumOwe">0 dh</b></span>
+    </div>
+  </div>
+
+  <section class="led" id="mine"></section>
+  <section class="led" id="owe"></section>
+
+  <footer>
+    <div class="fbtns">
+      <button class="ghost" id="save">حفظ نسخة فالهاتف</button>
+      <button class="ghost" id="restore">استرجاع نسخة</button>
+      <input type="file" id="file" accept="application/json,.json" hidden>
+    </div>
+    <p>النسخة كتتحفظ فمجلد Downloads. دير هاد الحفظ من وقت لآخر باش ما تضيعش الأرقام.</p>
+  </footer>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const KEY="credit-ledger-v1";
+let tt;
+function toast(msg,undo){
+  const t=document.getElementById("toast");
+  t.innerHTML="<span></span><button>تراجع</button>";
+  t.firstChild.textContent=msg;t.hidden=false;
+  t.lastChild.onclick=()=>{undo();save();render();t.hidden=true};
+  clearTimeout(tt);tt=setTimeout(()=>{t.hidden=true},6000);
+}
+const titles={mine:"لي ليا (كنتسالهم)",owe:"لي عليا (كيتسالوني)"};
+let S={mine:[],owe:[]};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const fmt=n=>new Intl.NumberFormat("en",{maximumFractionDigits:2}).format(n);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+
+function parse(t){
+  t=t.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[,،]/g,".");
+  const m=t.match(/(\d+(?:\.\d+)?)\s*(€|eur|euro)?/i);
+  if(!m)return null;
+  return {v:parseFloat(m[1]),c:m[2]?"eur":"dh"};
+}
+const tot=(items)=>items.reduce((a,i)=>(a[i.c]+=i.v,a),{dh:0,eur:0});
+const label=t=>{
+  const p=[];if(t.dh||!t.eur)p.push(`${fmt(t.dh)} <small>dh</small>`);
+  if(t.eur)p.push(`${fmt(t.eur)} <small>€</small>`);return p.join(" + ");
+};
+const plain=t=>{const p=[];if(t.dh||!t.eur)p.push(`${fmt(t.dh)} dh`);if(t.eur)p.push(`${fmt(t.eur)} €`);return p.join(" + ")};
+function sect(k){
+  const a={dh:0,eur:0};
+  S[k].forEach(p=>{if(!p.paid){const t=tot(p.items);a.dh+=t.dh;a.eur+=t.eur}});
+  return a;
+}
+
+function render(focusId){
+  for(const k of ["mine","owe"]){
+    const t=sect(k), list=S[k];
+    const paidCount=list.filter(p=>p.paid).length;
+    document.getElementById(k).innerHTML=`
+      <div class="head"><h2>${titles[k]}</h2><div class="t num">${plain(t)}</div></div>
+      ${list.length?`<ul class="rows">${list.map(p=>{
+        const pt=tot(p.items);
+        return `<li class="row ${p.paid?"paid":""}" data-k="${k}" data-id="${p.id}">
+          <label class="chk" title="تخلص"><input type="checkbox" data-act="paid" ${p.paid?"checked":""} aria-label="تخلص"></label>
+          <input class="name" data-act="name" value="${esc(p.name)}" placeholder="الاسم" aria-label="الاسم">
+          <div class="rowtot num">${label(pt)}</div>
+          <button class="rm" data-act="rm" aria-label="حذف ${esc(p.name)}">×</button>
+          <div class="chips">
+            ${p.items.map((i,n)=>`<button class="chip num" data-act="del" data-n="${n}" title="حذف"><span>${fmt(i.v)} ${i.c==="eur"?"€":"dh"}</span><span class="x">×</span></button>`).join("")}
+            <span class="add"><input data-act="amt" inputmode="decimal" placeholder="+ مبلغ" aria-label="زيد مبلغ"><button data-act="addbtn" aria-label="زيد">+</button></span>
+          </div>
+        </li>`}).join("")}</ul>`
+      :`<div class="empty">ما كاين حتى واحد. زيد أول اسم من التحت.</div>`}
+      ${paidCount?`<div class="paidnote"><span>${paidCount} مخلصين (ما كيدخلوش فالمجموع)</span><button data-act="clearpaid" data-k="${k}">حذف المخلصين</button></div>`:""}
+      <form class="newp" data-k="${k}"><input placeholder="اسم جديد" aria-label="اسم جديد"><button>زيد</button></form>`;
+  }
+  const m=sect("mine"),o=sect("owe");
+  const net=m.dh-o.dh, neu=m.eur-o.eur;
+  const n=document.getElementById("net");
+  n.textContent=(net<0?"−":"")+fmt(Math.abs(net));
+  n.style.color=net<0?"var(--owe)":net>0?"var(--mine)":"var(--ink)";
+  document.getElementById("netsub").textContent=
+    (net<0?"عليك أكثر مما ليك":net>0?"ليك أكثر مما عليك":"متعادلين")+(neu?` · ${neu>0?"+":"−"}${fmt(Math.abs(neu))} €`:"");
+  document.getElementById("sumMine").textContent=plain(m);
+  document.getElementById("sumOwe").textContent=plain(o);
+  const sum=m.dh+o.dh||1;
+  document.getElementById("barA").style.width=(m.dh/sum*100)+"%";
+  document.getElementById("barB").style.width=(o.dh/sum*100)+"%";
+  if(focusId){const el=document.querySelector(`[data-id="${focusId}"] [data-act="amt"]`);el&&el.focus()}
+}
+
+function rowOf(el){const r=el.closest(".row");return r?{k:r.dataset.k,p:S[r.dataset.k].find(x=>x.id===r.dataset.id),id:r.dataset.id}:null}
+function addAmt(input){
+  const {p,id}=rowOf(input), v=parse(input.value);
+  if(!v||!v.v){input.value="";return}
+  p.items.push(v);save();render(id);
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-act]");if(!b)return;
+  const act=b.dataset.act;
+  if(act==="addbtn")return addAmt(b.previousElementSibling);
+  if(act==="del"){const r=rowOf(b);r.p.items.splice(+b.dataset.n,1);save();render(r.id)}
+  if(act==="rm"){const r=rowOf(b),i=S[r.k].findIndex(x=>x.id===r.id),p=r.p;S[r.k].splice(i,1);save();render();toast("تحذف: "+(p.name||"السطر"),()=>{S[r.k].splice(i,0,p)})}
+  if(act==="clearpaid"){const k=b.dataset.k,old=S[k];S[k]=old.filter(x=>!x.paid);save();render();toast("تحذفو المخلصين",()=>{S[k]=old})}
+});
+document.addEventListener("change",e=>{
+  const a=e.target.dataset.act;if(!a)return;
+  const r=rowOf(e.target);if(!r)return;
+  if(a==="paid"){r.p.paid=e.target.checked;save();render()}
+  if(a==="name"){r.p.name=e.target.value.trim();save()}
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&e.target.dataset.act==="amt"){e.preventDefault();addAmt(e.target)}
+});
+document.addEventListener("submit",e=>{
+  const f=e.target.closest(".newp");if(!f)return;e.preventDefault();
+  const i=f.querySelector("input"),name=i.value.trim();if(!name)return;
+  const id=uid();S[f.dataset.k].push({id,name,items:[],paid:false});save();render(id);
+});
+
+const sz=document.getElementById("size"),wrap=document.querySelector(".wrap");
+let s0=1;try{s0=parseFloat(localStorage.getItem("credit-size"))||1}catch(e){}
+sz.value=s0;wrap.style.setProperty("--s",s0);
+sz.oninput=()=>{wrap.style.setProperty("--s",sz.value);try{localStorage.setItem("credit-size",sz.value)}catch(e){}};
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+document.getElementById("save").onclick=()=>{
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:"application/json"}));
+  a.download="credit-"+new Date().toISOString().slice(0,10)+".json";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+document.getElementById("restore").onclick=()=>document.getElementById("file").click();
+document.getElementById("file").onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{const d=JSON.parse(await f.text());
+    if(!Array.isArray(d.mine)||!Array.isArray(d.owe))throw 0;
+    S={mine:d.mine,owe:d.owe};save();render();alert("تسترجعات النسخة");
+  }catch(_){alert("الملف ماشي صحيح")}
+  e.target.value="";
+};
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+render();
+</script>
+</body>
+</html>
